@@ -69,11 +69,9 @@ function Ribbon( { ribbon_data } ){
                     <ul className="ribbon-options">
                         {
                             ribbon_options.map(
-                                (option)=>{
+                                (option, index)=>{
                                     return(
-                                        <>
-                                            <RibbonOption option_data={option}/>
-                                        </>
+                                        <RibbonOption key={index} option_data={option}/>
                                     )
                                 }
                             )
@@ -87,26 +85,37 @@ function Ribbon( { ribbon_data } ){
 
 function EditingArea({ active_file_data }){
     console.log("rendering editor...")
-    const [currContent, setCurrContent] = useState(active_file_data.file_content)
+
+    const [currContent, setCurrContent] = useState("")
+    const [extension, setExtension] = useState("")
 
     function handleTextChange(e){
         setCurrContent(e.target.value)
     }
 
+    useEffect(()=>{
+        if (active_file_data){
+            console.log("there's file data: ", active_file_data)
+            setCurrContent(active_file_data.file_content)
+            setExtension(active_file_data.file_ext)
+        }
+    }, [currContent, active_file_data])
+
+
     // rendering or mounting
-    if (active_file_data.file_ext == "py"){
+    if (extension == "py"){
         return(<>
             <div className="editor-wrapper">
                 <Editor
                     height={"100dvh"}
                     width={"100%"}
-                    value={active_file_data.file_content}
+                    value={currContent}
                     language={"python"}
                     theme="vs-dark"
                 />
             </div>
         </>)
-    } else if( active_file_data.file_ext == "txt"){
+    } else if( extension == "txt"){
          return (<>
          <div className="">
             <textarea 
@@ -121,14 +130,76 @@ function EditingArea({ active_file_data }){
     
 }
 
+function DirectoryTreeItem({ children, file_data }){
+    const data = {
+        file_name:file_data.file_name,
+        extension: file_data.file_ext,
+        file_content: file_data.file_content
+    }
+    return(
+        <>
+            <li className="directory-tree-item">
+                <p>
+                    name: {data.file_name}
+                </p>
+                <p>
+                    extension: {data.extension}
+                </p>
+                {children}
+            </li>
+        </>
+    )
+}
+
+function DirectoryTree({files}){
+    /*
+        Files are structured as:
+            {
+                file_name:
+                file_ext:
+                file_content:
+            }
+     */
+    const [currTree, setCurrTree] = useState([])
+
+    useEffect(()=>{
+        if (files){
+            setCurrTree(files)
+        }
+    }, [files])
+
+    console.log("rendering directory tree")
+
+    return(
+        <>
+            <div className="directory-tree">
+                List is down here:
+                <ul className="directory-tree-list">
+                    {
+                        currTree.map(
+                            (file_item)=>{
+                                return(
+                                        <DirectoryTreeItem key={file_item.id} file_data={file_item}>
+
+                                        </DirectoryTreeItem>
+                                )
+                            }
+                        )
+                    }
+                </ul>
+            </div>
+        </>
+    )
+}
+
 export default function EditingPage(){
     const [this_room_data, set_this_room_data] = useState({
         room_name:"Greetings",
         room_users:1,
-        active_file:"none", //To be used for the download feature
+        active_file:{}, //To be used for the download feature
     })
     const {editRoomData} = usePageHandler()
-    let files_breakdown = null
+    const [files_breakdown, set_files_breakdown] = useState([])
 
     const {room_files, filesBreakdown} = useRoomContext() 
 
@@ -147,13 +218,15 @@ export default function EditingPage(){
     useEffect(()=>{
         if (room_files){
             console.log("Room Files: ", room_files)
+
+
             async function loadBreakdown(){
-                const promiseList = filesBreakdown()
-                files_breakdown = await Promise.all(promiseList)
-                console.log("Files Breakdown: ", files_breakdown)
+                const promiseList = filesBreakdown(room_files)
+                const breakdown =  await Promise.all(promiseList)
+                set_files_breakdown(breakdown)
                 set_this_room_data((prev)=>({
                     ...prev,
-                    active_file: files_breakdown[0]
+                    active_file: breakdown[0]
                 }))
             }
 
@@ -162,6 +235,10 @@ export default function EditingPage(){
 
     },[room_files])
 
+
+    console.log("breakdown: ", files_breakdown)
+    console.log("active_file: ", this_room_data.active_file)
+    
     return(
         <>
             <Ribbon
@@ -170,6 +247,7 @@ export default function EditingPage(){
                     room_users:this_room_data.room_users
                 }}
             />
+            <DirectoryTree files={files_breakdown}/>
 
             <div className="">
                 <EditingArea

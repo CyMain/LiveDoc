@@ -27,11 +27,12 @@ export function RoomHandlerProvider({children}){
     const [room_files, setRoomFiles] = useState([])
 
 
-    function filesBreakdown(){
+    function filesBreakdown(room_files){
         const file_breakdown = room_files.map(async (file)=>{
             const file_text = await file.text()
             
             const file_data = {
+                id: crypto.randomUUID(),
                 file_name: file.name,
                 file_ext: getFileExtension(file.name),
                 file_content: file_text

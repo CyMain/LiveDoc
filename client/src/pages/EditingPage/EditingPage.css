@@ -28,12 +28,14 @@
     >.bottom{
         >.ribbon-options{
             display: flex;
-            list-style: none;
             >.ribbon-option{
                 position: relative;
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                cursor: pointer;
+                width: 8rem;
+                height: 1.4rem;
                 >.background-shape{
                     height: 100%;
                     width: 100%;
@@ -46,9 +48,6 @@
                     background: rgba(0, 0, 0, 0.14);
                     clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
                 }
-                cursor: pointer;
-                width: 8rem;
-                height: 1.4rem;
 
                 &:hover{
                     >.background-shape{

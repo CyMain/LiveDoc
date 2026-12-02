@@ -91,6 +91,7 @@ function EditingArea({ active_file_data }){
 
     function handleTextChange(e){
         setCurrContent(e.target.value)
+        active_file_data.file_content = currContent
     }
 
     useEffect(()=>{
@@ -130,20 +131,23 @@ function EditingArea({ active_file_data }){
     
 }
 
-function DirectoryTreeItem({ children, file_data }){
+function DirectoryTreeItem({ children, file_data, handleSwitch }){
     const data = {
+        fileID:file_data.id,
         file_name:file_data.file_name,
         extension: file_data.file_ext,
         file_content: file_data.file_content
     }
+
+    function handleFileSwitch(){
+        handleSwitch(data.fileID)
+    }
+
     return(
         <>
-            <li className="directory-tree-item">
+            <li className="directory-tree-item" onClick={handleFileSwitch}>
                 <p>
-                    name: {data.file_name}
-                </p>
-                <p>
-                    extension: {data.extension}
+                    {data.file_name}
                 </p>
                 {children}
             </li>
@@ -151,7 +155,7 @@ function DirectoryTreeItem({ children, file_data }){
     )
 }
 
-function DirectoryTree({files}){
+function DirectoryTree({files, handleSwitch}){
     /*
         Files are structured as:
             {
@@ -179,7 +183,7 @@ function DirectoryTree({files}){
                         currTree.map(
                             (file_item)=>{
                                 return(
-                                        <DirectoryTreeItem key={file_item.id} file_data={file_item}>
+                                        <DirectoryTreeItem key={file_item.id} file_data={file_item} handleSwitch={handleSwitch}>
 
                                         </DirectoryTreeItem>
                                 )
@@ -203,6 +207,7 @@ export default function EditingPage(){
 
     const {room_files, filesBreakdown} = useRoomContext() 
 
+    //useEffect for handling basic room data
     useEffect(()=>{
         if (editRoomData){
             set_this_room_data((prev)=>({
@@ -215,6 +220,7 @@ export default function EditingPage(){
         console.log("picked_room_data: ", editRoomData)
     }, [editRoomData])    
 
+    //use Effect for handling file loading.
     useEffect(()=>{
         if (room_files){
             console.log("Room Files: ", room_files)
@@ -236,8 +242,22 @@ export default function EditingPage(){
     },[room_files])
 
 
-    console.log("breakdown: ", files_breakdown)
-    console.log("active_file: ", this_room_data.active_file)
+    function handleFileSave(fileID, currContent){
+        const target = files_breakdown.find((file)=>file.id === fileID);
+        target.content = currContent;
+    }
+
+    function handleSaveAndSwitch(){
+
+    }
+
+    function handleSwitch(newFileID){
+        const newFile = files_breakdown.find((file)=>file.id === newFileID)
+        set_this_room_data((prev)=>({
+            ...prev,
+            active_file: newFile
+        }))
+    }
     
     return(
         <>
@@ -247,7 +267,7 @@ export default function EditingPage(){
                     room_users:this_room_data.room_users
                 }}
             />
-            <DirectoryTree files={files_breakdown}/>
+            <DirectoryTree files={files_breakdown} handleSwitch={handleSwitch}/>
 
             <div className="">
                 <EditingArea

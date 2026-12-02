@@ -24,9 +24,8 @@ function RibbonOption ({ option_data }){
     )
 }
 
-function Ribbon( { ribbon_data } ){
-    const room_name = ribbon_data.room_name
-    const room_users = ribbon_data.room_users
+function Ribbon(){
+    const {room_name, room_users} = useRoomContext()
 
     const ribbon_options = [
         {
@@ -197,28 +196,29 @@ function DirectoryTree({files, handleSwitch}){
 }
 
 export default function EditingPage(){
-    const [this_room_data, set_this_room_data] = useState({
-        room_name:"Greetings",
-        room_users:1,
-        active_file:{}, //To be used for the download feature
-    })
-    const {editRoomData} = usePageHandler()
+    const { room_files, activeFile, setActiveFile, filesBreakdown } = useRoomContext();
+
     const [files_breakdown, set_files_breakdown] = useState([])
 
-    const {room_files, filesBreakdown} = useRoomContext() 
+    // const [this_room_data, set_this_room_data] = useState({
+    //     room_name:"Greetings",
+    //     room_users:1,
+    //     active_file:{}, //To be used for the download feature
+    // })
+    // const {editRoomData} = usePageHandler()
 
-    //useEffect for handling basic room data
-    useEffect(()=>{
-        if (editRoomData){
-            set_this_room_data((prev)=>({
-                ...prev,
-                ...editRoomData
-            }))
-        }
-        console.log("editing room open")
-        console.log("room_data: ", this_room_data)
-        console.log("picked_room_data: ", editRoomData)
-    }, [editRoomData])    
+    // //useEffect for handling basic room data
+    // useEffect(()=>{
+    //     if (editRoomData){
+    //         set_this_room_data((prev)=>({
+    //             ...prev,
+    //             ...editRoomData
+    //         }))
+    //     }
+    //     console.log("editing room open")
+    //     console.log("room_data: ", this_room_data)
+    //     console.log("picked_room_data: ", editRoomData)
+    // }, [editRoomData])
 
     //use Effect for handling file loading.
     useEffect(()=>{
@@ -230,10 +230,11 @@ export default function EditingPage(){
                 const promiseList = filesBreakdown(room_files)
                 const breakdown =  await Promise.all(promiseList)
                 set_files_breakdown(breakdown)
-                set_this_room_data((prev)=>({
-                    ...prev,
-                    active_file: breakdown[0]
-                }))
+                setActiveFile(breakdown[0])
+                // set_this_room_data((prev)=>({
+                //     ...prev,
+                //     active_file: breakdown[0]
+                // }))
             }
 
             loadBreakdown()
@@ -244,34 +245,32 @@ export default function EditingPage(){
 
     function handleFileSave(fileID, currContent){
         const target = files_breakdown.find((file)=>file.id === fileID);
-        target.content = currContent;
-    }
-
-    function handleSaveAndSwitch(){
-
+        setActiveFile((prev)=>({
+            ...prev,
+            file_content:currContent
+        }))
     }
 
     function handleSwitch(newFileID){
         const newFile = files_breakdown.find((file)=>file.id === newFileID)
-        set_this_room_data((prev)=>({
-            ...prev,
-            active_file: newFile
-        }))
+        handleFileSave(activeFile.id, activeFile.file_content)
+        // handleFileSave(this_room_data.active_file.id, this_room_data.active_file.file_content )
+
+        setActiveFile(newFile)
+        // set_this_room_data((prev)=>({
+        //     ...prev,
+        //     active_file: newFile
+        // }))
     }
     
     return(
         <>
-            <Ribbon
-                ribbon_data={{
-                    room_name:this_room_data.room_name,
-                    room_users:this_room_data.room_users
-                }}
-            />
+            <Ribbon/>
             <DirectoryTree files={files_breakdown} handleSwitch={handleSwitch}/>
 
             <div className="">
                 <EditingArea
-                    active_file_data={this_room_data.active_file}
+                    active_file_data={activeFile}
                 />
             </div>
         </>

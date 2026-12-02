@@ -22,9 +22,18 @@ function getFileExtension(fileName, { lowercase = true } = {}){
 export function RoomHandlerProvider({children}){
     const [inRoom, setInRoom] = useState(false)
     const [room_name, setRoomName] = useState("")
+    const [room_users, setRoomUsers] = useState(0)
     const [room_id, setRoomID] = useState("")
     const [roomPassword, setRoomPassword] = useState("")
     const [room_files, setRoomFiles] = useState([])
+    const [activeFile, setActiveFile] = useState({})
+    /**
+     * Active files are in this format:
+     *  id: string,
+     *  file_name: string,
+     *  file_content: string,
+     *  file_ext: string
+     */
 
 
     function filesBreakdown(room_files){
@@ -49,12 +58,16 @@ export function RoomHandlerProvider({children}){
         setInRoom,
         room_name,
         setRoomName,
+        room_users,
+        setRoomUsers,
         room_id,
         setRoomID,
         roomPassword,
         setRoomPassword,
         room_files,
         setRoomFiles,
+        activeFile,
+        setActiveFile,
         filesBreakdown
     }
 

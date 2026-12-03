@@ -83,14 +83,19 @@ function Ribbon(){
 }
 
 function EditingArea({ active_file_data }){
-    console.log("rendering editor...")
 
     const [currContent, setCurrContent] = useState("")
     const [extension, setExtension] = useState("")
+    const { setActiveFile } = useRoomContext()
 
     function handleTextChange(e){
-        setCurrContent(e.target.value)
-        active_file_data.file_content = currContent
+        const next_content = (typeof e === "string" ? e : e?.target?.value ?? "")
+        setCurrContent(next_content)
+        // active_file_data.file_content = currContent
+        setActiveFile((prev)=>({
+            ...prev,
+            file_content: next_content
+        }))
     }
 
     useEffect(()=>{
@@ -110,6 +115,7 @@ function EditingArea({ active_file_data }){
                     height={"100dvh"}
                     width={"100%"}
                     value={currContent}
+                    onChange={handleTextChange}
                     language={"python"}
                     theme="vs-dark"
                 />
@@ -196,9 +202,9 @@ function DirectoryTree({files, handleSwitch}){
 }
 
 export default function EditingPage(){
-    const { room_files, activeFile, setActiveFile, filesBreakdown } = useRoomContext();
+    const { room_files, room_files_data, setRoomFilesData, activeFile, setActiveFile, filesBreakdown } = useRoomContext();
 
-    const [files_breakdown, set_files_breakdown] = useState([])
+    // const [files_breakdown, set_files_breakdown] = useState([])
 
     // const [this_room_data, set_this_room_data] = useState({
     //     room_name:"Greetings",
@@ -229,7 +235,8 @@ export default function EditingPage(){
             async function loadBreakdown(){
                 const promiseList = filesBreakdown(room_files)
                 const breakdown =  await Promise.all(promiseList)
-                set_files_breakdown(breakdown)
+                // set_files_breakdown(breakdown)
+                setRoomFilesData(breakdown)
                 setActiveFile(breakdown[0])
                 // set_this_room_data((prev)=>({
                 //     ...prev,
@@ -244,19 +251,34 @@ export default function EditingPage(){
 
 
     function handleFileSave(fileID, currContent){
-        const target = files_breakdown.find((file)=>file.id === fileID);
-        setActiveFile((prev)=>({
-            ...prev,
-            file_content:currContent
-        }))
+        const target = room_files_data.find((file)=>file.id === fileID);
+        const targetIndex = room_files_data.findIndex((file)=>file.id === fileID);
+        target.file_content = currContent;
+
+        const new_room_files_data = room_files_data;
+        new_room_files_data[targetIndex] = target
+
+        setRoomFilesData(new_room_files_data)
+        // console.log("saving")
+        // console.log("saving file: ", target)
+        // setActiveFile((prev)=>({
+        //     ...prev,
+        //     file_content:currContent
+        // }))
+        // target.file_content = currContent;
+        // console.log("saved")
+        console.log("target content changes to: ", currContent)
+        console.log("from: ", target.file_content)
     }
 
     function handleSwitch(newFileID){
-        const newFile = files_breakdown.find((file)=>file.id === newFileID)
+        const newFile = room_files_data.find((file)=>file.id === newFileID)
         handleFileSave(activeFile.id, activeFile.file_content)
         // handleFileSave(this_room_data.active_file.id, this_room_data.active_file.file_content )
-
-        setActiveFile(newFile)
+        setActiveFile((prev)=>({
+            ...prev,
+            ...newFile
+        }))
         // set_this_room_data((prev)=>({
         //     ...prev,
         //     active_file: newFile
@@ -266,7 +288,7 @@ export default function EditingPage(){
     return(
         <>
             <Ribbon/>
-            <DirectoryTree files={files_breakdown} handleSwitch={handleSwitch}/>
+            <DirectoryTree files={room_files_data} handleSwitch={handleSwitch}/>
 
             <div className="">
                 <EditingArea

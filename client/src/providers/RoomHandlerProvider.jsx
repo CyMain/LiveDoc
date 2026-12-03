@@ -26,6 +26,7 @@ export function RoomHandlerProvider({children}){
     const [room_id, setRoomID] = useState("")
     const [roomPassword, setRoomPassword] = useState("")
     const [room_files, setRoomFiles] = useState([])
+    const [room_files_data, setRoomFilesData] = useState([])
     const [activeFile, setActiveFile] = useState({})
     /**
      * Active files are in this format:
@@ -66,6 +67,8 @@ export function RoomHandlerProvider({children}){
         setRoomPassword,
         room_files,
         setRoomFiles,
+        room_files_data,
+        setRoomFilesData,
         activeFile,
         setActiveFile,
         filesBreakdown

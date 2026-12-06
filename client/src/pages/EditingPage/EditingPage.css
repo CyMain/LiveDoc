@@ -58,3 +58,24 @@
         }
     }
 }
+
+.directory-tree-item{
+    background: rgba(220, 220, 220, 0.12);
+    width: max-content;
+    border-radius: 0.4rem;
+    padding: 0 0.8rem;
+    cursor: pointer;
+    &:hover{
+    background: rgba(20, 20, 20, 0.12);
+    }
+}
+
+.directory-tree-list{
+    display: flex;
+    flex-direction: column;
+    gap:0.6rem;
+}
+
+.directory-tree{
+    margin: 2rem 0;
+}
